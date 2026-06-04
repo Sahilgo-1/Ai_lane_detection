@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LaneVision is an AI-powered Lane and Curve Detection application that runs computer vision algorithms on road images in real-time. Select linear or curve fitting to analyze lane geometry.">
+  <title>LaneVision // AI Lane & Curve Detector</title>
+  
+  <!-- Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- CSS Link -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="glow-bg-grid"></div>
+  <div class="ambient-glow cyan-glow"></div>
+  <div class="ambient-glow purple-glow"></div>
+
+  <div class="app-container">
+    <header class="app-header">
+      <div class="header-logo">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M3 22L10 2M21 22L14 2M12 2v20M12 6h4M12 11h3M12 16h4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h1>LaneVision <span class="badge">AI v1.0</span></h1>
+      </div>
+      <p class="subtitle">Computer vision based lane boundary and curvature analyzer</p>
+    </header>
+
+    <main class="app-main">
+      <!-- Control Panel (Left Column) -->
+      <section class="controls-card glass-panel" aria-label="Controls">
+        <h2 class="panel-title">Configuration</h2>
+        
+        <!-- Detection Method Toggle -->
+        <div class="control-group">
+          <label class="control-label">Detection Algorithm</label>
+          <div class="toggle-selector">
+            <button id="btn-method-line" class="toggle-btn active" data-method="line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19L19 5" stroke-linecap="round"/></svg>
+              Hough Linear
+            </button>
+            <button id="btn-method-curve" class="toggle-btn" data-method="curve">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19c6-6 12-6 18 0" stroke-linecap="round"/></svg>
+              Poly Curve
+            </button>
+          </div>
+        </div>
+
+        <!-- Canny Edge Detector Settings -->
+        <div class="control-group">
+          <div class="slider-header">
+            <label for="input-canny-low" class="control-label">Canny Low Threshold</label>
+            <span id="val-canny-low" class="slider-val">50</span>
+          </div>
+          <input type="range" id="input-canny-low" min="10" max="150" value="50" step="5">
+        </div>
+
+        <div class="control-group">
+          <div class="slider-header">
+            <label for="input-canny-high" class="control-label">Canny High Threshold</label>
+            <span id="val-canny-high" class="slider-val">150</span>
+          </div>
+          <input type="range" id="input-canny-high" min="100" max="300" value="150" step="5">
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Upload / Trigger Action -->
+        <div class="uploader-container">
+          <div id="drop-zone" class="drop-zone">
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p class="drop-text">Drag & drop road image or <span class="highlight">browse</span></p>
+            <p class="drop-subtext">Supports PNG, JPG, JPEG</p>
+            <input type="file" id="file-input" accept="image/*" style="display: none;">
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button id="btn-sample" class="secondary-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Use Demo Image
+          </button>
+        </div>
+      </section>
+
+      <!-- Workspace Panel (Right Column) -->
+      <section class="workspace-panel" aria-label="Visual Workspace">
+        <!-- Dashboard Stats Row -->
+        <div class="stats-row">
+          <div class="stat-card glass-panel">
+            <div class="stat-icon purple-bg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Latency</span>
+              <span id="stat-latency" class="stat-value">-- ms</span>
+            </div>
+          </div>
+          <div class="stat-card glass-panel">
+            <div class="stat-icon cyan-bg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Road Type</span>
+              <span id="stat-road-type" class="stat-value">--</span>
+            </div>
+          </div>
+          <div class="stat-card glass-panel">
+            <div class="stat-icon emerald-bg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12h-2m-8 0H7m12 0a2 2 0 11-4 0 2 2 0 014 0zM9 12a2 2 0 11-4 0 2 2 0 014 0z"/><path d="M12 2a10 10 0 00-4.9 18.7M12 22a10 10 0 004.9-18.7" stroke-linecap="round"/></svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Curvature Radius</span>
+              <span id="stat-curvature" class="stat-value">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Image Compare Area -->
+        <div class="visuals-card glass-panel">
+          <div class="visuals-header">
+            <h3 class="visuals-title">Visual Results</h3>
+            <button id="btn-download" class="download-btn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Download
+            </button>
+          </div>
+
+          <div class="image-stage">
+            <!-- Empty State -->
+            <div id="stage-empty" class="stage-placeholder">
+              <div class="circle-pulse">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="M21 15l-5-5L5 21"/>
+                </svg>
+              </div>
+              <p>Upload a road image or click <strong>Use Demo Image</strong> to analyze lane structures.</p>
+            </div>
+
+            <!-- Image Viewport (Hidden initially) -->
+            <div id="stage-viewport" class="stage-viewport" style="display: none;">
+              <div class="view-panel">
+                <span class="view-tag">Original</span>
+                <img id="img-original" src="" alt="Uploaded road image">
+              </div>
+              <div class="view-panel">
+                <span class="view-tag processed-tag">AI Analysis</span>
+                <div class="loader-overlay" id="loader" style="display: none;">
+                  <div class="spinner"></div>
+                  <p>Processing frame...</p>
+                </div>
+                <img id="img-processed" src="" alt="AI processed lane lines">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>© 2026 LaneVision AI. Running on Vercel Serverless.</p>
+    </footer>
+  </div>
+
+  <!-- JavaScript Link -->
+  <script src="script.js"></script>
+</body>
+</html>
